@@ -105,7 +105,7 @@ export class HudScene extends Phaser.Scene {
       }
       x += (6 - narrow) * 4;
     }
-    this.text("DON'T LET GASPARE CATCH YOU!", W / 2, 72, { align: 'center', color: CREAM, outline: INK });
+    this.text("DON'T LET RICHI CATCH YOU!", W / 2, 72, { align: 'center', color: CREAM, outline: INK });
     if (blinkOn(s.time)) {
       this.text(shell.touch ? 'TAP TO START' : 'PRESS SPACE OR TAP', W / 2, 92, { align: 'center', color: GOLD, outline: INK });
     }
@@ -135,7 +135,7 @@ export class HudScene extends Phaser.Scene {
     const x = W - w - 10;
     const y = 28; // below the HUD buttons
     this.panel(x, y, w, h);
-    this.text('GASPARE CAUGHT YOU <', x + w / 2, y + 9, { align: 'center', color: PINK, outline: INK });
+    this.text('RICHI CAUGHT YOU <', x + w / 2, y + 9, { align: 'center', color: PINK, outline: INK });
     this.text(String(run.score), x + w / 2, y + 23, { align: 'center', scale: 3, color: CREAM, outline: INK });
     this.text(`${run.meters} M   ${s.berries} BERRIES`, x + w / 2, y + 49, { align: 'center', color: CREAM, outline: INK });
     if (s.newBest) {

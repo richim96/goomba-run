@@ -1,6 +1,6 @@
 # Goomba Run
 
-A cute pixel-art endless runner for the browser. You are a (permanently grumpy) Goomba. Gaspare is chasing you. Don't get caught... or do.
+A cute pixel-art endless runner for the browser. You are a (permanently grumpy) Goomba. Richi is chasing you. Don't get caught... or do.
 
 ## Play
 
@@ -24,12 +24,12 @@ It gets its own icon, runs in its own window or full screen, and keeps working w
 
 ## Rules
 
-- 3 hearts. Every hit costs one and lets Gaspare get closer.
+- 3 hearts. Every hit costs one and lets Richi get closer.
 - Stumps, rocks and cacti: jump them. Low Stingby: jump it. High Stingby: stay on the ground.
 - The further you get, the more they come in combos: three in a row, a Stingby hiding a cactus, two Stingbies at different heights.
 - Strawberries are worth 10 points. A floating heart gives a life back.
 - It gets faster, and the day turns to sunset and night as you run.
-- Lose the last heart and Gaspare catches you.
+- Lose the last heart and Richi catches you.
 
 ## How it is made
 

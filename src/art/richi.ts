@@ -228,7 +228,7 @@ export const RICHI_OUTFITS: readonly Outfit[] = [
 ];
 
 /** the outfit the game uses */
-export const RICHI_OUTFIT = RICHI_OUTFITS.find((o) => o.name === 'flannel-toolbelt')!;
+export const RICHI_OUTFIT = RICHI_OUTFITS.find((o) => o.name === 'original')!;
 
 // colours lifted from the avatar itself, unless the outfit replaces them
 let PANTS: readonly number[] = [];
@@ -289,6 +289,8 @@ interface Pose {
   arms: Arms;
   wobble?: number;
   lift?: number;
+  /** the head's own rise; it follows the body a beat later (default: with the body) */
+  headLift?: number;
   /** draw only the near arm (to lay over something he holds) */
   nearArmOnly?: boolean;
 }
@@ -476,9 +478,27 @@ function shoe(s: Pix, ankle: Pt, far: boolean): void {
   for (let x = cx - 6; x <= cx + 6; x++) s.over(x, cy + 2, SOLE, ramp);
 }
 
-function leg(s: Pix, hip: Pt, ankle: Pt, bend: number, far: boolean): void {
+/** the knee of a two-part leg from a to c, each part `len` long, bending forward */
+function joint(a: Pt, c: Pt, len: number): Pt {
+  const d = Math.hypot(c[0] - a[0], c[1] - a[1]);
+  const mx = (a[0] + c[0]) / 2;
+  const my = (a[1] + c[1]) / 2;
+  if (d >= len * 2) return [mx, my];
+  const h = Math.sqrt(len * len - (d / 2) ** 2);
+  const px = (-(c[1] - a[1]) / d) * h;
+  const py = ((c[0] - a[0]) / d) * h;
+  return px > 0 ? [mx + px, my + py] : [mx - px, my - py];
+}
+
+/** thigh and shin of the running legs: a little longer than hip to ground, so a planted leg is barely bent */
+const HALF_LEG = ((SRC_H - 5 + LEG_EXTRA - (WAIST + 1)) * 1.07) / 2;
+
+function leg(s: Pix, hip: Pt, ankle: Pt, bend: number, far: boolean, jointed = false): void {
   const c = far ? PANTS[0] : PANTS[1];
-  const knee: Pt = [(hip[0] + ankle[0]) / 2 + 2.5 + bend * 3.5, (hip[1] + ankle[1]) / 2 - 1 - bend * 2];
+  // running (the redrawn Gaspare's gait): the knee is where a leg of fixed length has to fold
+  const knee: Pt = jointed
+    ? joint(hip, ankle, HALF_LEG)
+    : [(hip[0] + ankle[0]) / 2 + 2.5 + bend * 3.5, (hip[1] + ankle[1]) / 2 - 1 - bend * 2];
   s.line(hip[0], hip[1], knee[0], knee[1], c, 6);
   s.line(knee[0], knee[1], ankle[0], ankle[1], c, 5);
   if (!far) {
@@ -497,6 +517,7 @@ function frame(p: Pose): Pix {
   const s = new Pix(RICHI_W, RICHI_H);
   const lift = p.lift ?? 0;
   const dy = OY - lift; // upper-body offset
+  const headDy = OY - (p.headLift ?? lift);
   const hip: Pt = [OX + HIP_X, dy + WAIST + 1];
   const ground = OY + SRC_H - 5 + LEG_EXTRA; // ankle row of a planted foot
   const w = p.wobble ?? 0;
@@ -560,18 +581,30 @@ function frame(p: Pose): Pix {
   }
 
   // back to front
+  const jointed = p.stride !== undefined && p.kick === undefined;
   if (farHand) arm(s, farSh, farHand, true, fist);
-  leg(s, [hip[0] + 2, hip[1]], far, farBend, true);
-  leg(s, [hip[0] - 1, hip[1]], near, nearBend, false);
+  leg(s, [hip[0] + 2, hip[1]], far, farBend, true, jointed);
+  leg(s, [hip[0] - 1, hip[1]], near, nearBend, false, jointed);
   s.ball(hip[0], hip[1] + 1, 7, 4, [PANTS[0], PANTS[1]], { bands: [0.1] });
+  // the body (with one row of the head under it, so no gap opens at the neck), then the head on its own beat
   for (let y = 0; y < upper.h; y++) {
+    const head = y < JACKET_ROW_FRONT;
+    if (head && headDy !== dy && y < JACKET_ROW_FRONT - 1) continue;
     for (let x = 0; x < upper.w; x++) {
       const c = upper.get(x, y);
       if (c !== CLEAR) s.set(OX + x + lean, dy + y, c);
     }
   }
+  if (headDy !== dy) {
+    for (let y = 0; y < JACKET_ROW_FRONT; y++) {
+      for (let x = 0; x < upper.w; x++) {
+        const c = upper.get(x, y);
+        if (c !== CLEAR) s.set(OX + x + lean, headDy + y, c);
+      }
+    }
+  }
   outfit.garment?.(s, lean, -lift);
-  outfit.hat?.(s, lean, -lift);
+  outfit.hat?.(s, lean, headDy - OY);
   // a fist raised on the back side of his head turns to face the way it is reaching
   const raised = p.arms === 'up' || p.arms === 'smashUp' || p.arms === 'smashDown';
   const nearFist = p.arms === 'reach' || p.arms === 'hold' ? cache.backHand : raised ? cache.fistBack : fist;
@@ -603,10 +636,15 @@ export interface RichiArt {
   holdArm: Pix[];
 }
 
+/** how far the head has risen in run frame i: the body's bob, a beat later (the redrawn Gaspare's run) */
+function headBob(i: number): number {
+  return Math.round(1 - Math.cos((i / 8) * Math.PI * 4 - 0.8));
+}
+
 /** run frame i's legs and bob, with other arms on top */
 function striding(i: number, pose: Omit<Pose, 'stride'>): Pix {
   const a = (i / 8) * Math.PI * 2;
-  return frame({ stride: a, lift: Math.round((1 - Math.abs(Math.cos(a))) * 2), ...pose });
+  return frame({ stride: a, lift: Math.round((1 - Math.abs(Math.cos(a))) * 2), headLift: headBob(i), ...pose });
 }
 
 export function buildRichi(o: Outfit = RICHI_OUTFIT): RichiArt {
@@ -619,8 +657,10 @@ export function buildRichi(o: Outfit = RICHI_OUTFIT): RichiArt {
       frame({
         stride: a,
         arms: 'reach',
-        // body rises as the feet pass under it; hands bounce a beat behind
+        // body rises as the feet pass under it; head and hands bounce a beat behind
         lift: Math.round((1 - Math.abs(Math.cos(a))) * 2),
+        headLift: headBob(i),
+        lean: 1,
         wobble: Math.round(Math.sin(a * 2 - 0.8) * 1.2),
       }),
     );
@@ -638,4 +678,23 @@ export function buildRichi(o: Outfit = RICHI_OUTFIT): RichiArt {
     hug: [frame({ arms: 'hold' }), frame({ arms: 'hold', lift: 1 })],
     holdArm: [frame({ arms: 'hold', nearArmOnly: true }), frame({ arms: 'hold', lift: 1, nearArmOnly: true })],
   };
+}
+
+/**
+ * His head as the game draws it (chibi face, hat on, no hood), cut just below the
+ * beard, in frame coordinates: the redrawn body in gaspare.ts wears it so he still
+ * looks like the owner.
+ */
+export function richiHead(o: Outfit = RICHI_OUTFIT): Pix {
+  wear(o);
+  const upper = upperBody();
+  const s = new Pix(RICHI_W, OY + JACKET_ROW_FRONT);
+  for (let y = 0; y < JACKET_ROW_FRONT; y++) {
+    for (let x = 0; x < upper.w; x++) {
+      const c = upper.get(x, y);
+      if (c !== CLEAR) s.set(OX + x, OY + y, c);
+    }
+  }
+  o.hat?.(s, 0, 0);
+  return s;
 }
