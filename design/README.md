@@ -23,8 +23,8 @@ _Goomba falling_
 ![Goomba hurt](images/f5542a81d6776b7754f28f9f256a3e48.png)  
 _Goomba hurt_
 
-![Gaspare in a yellow hard hat, red check flannel with rolled-up sleeves, tool belt with a satchel at the back, jeans, tan work boots; last frame holds his arms round his belly](images/8ccb291df7428fd861a00f28e63505c1.png)  
-_Gaspare in a yellow hard hat, red check flannel with rolled-up sleeves, tool belt with a satchel at the back, jeans, tan work boots; last frame holds his arms round his belly_
+![Richi in the avatar's own clothes: camo jacket with a hood, tan shirt, black trousers, pale trainers, no hat; last frame holds his arms round his belly](images/6c3c4da69cf2b55c08b85a214c7fc51c.png)  
+_Richi in the avatar's own clothes: camo jacket with a hood, tan shirt, black trousers, pale trainers, no hat; last frame holds his arms round his belly_
 
 ![Stingby wing frames](images/630b9ad9a3e9d9fbc50cc9a266f44a28.png)  
 _Stingby wing frames_
