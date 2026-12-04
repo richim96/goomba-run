@@ -35,7 +35,7 @@ export const MAX_LIVES = 3;
 export const INVULN = 1.5;
 export const BERRY_POINTS = 10;
 
-// ---- Richi (Gaspare on screen) ----------------------------------------------
+// ---- Richi ------------------------------------------------------------------
 
 // He clears his own path: scenery gets kicked away, Stingbies get punched away
 // (the high ones) or smashed flat (the low ones).
